@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZCC Results</title>
+<meta name="description" content="ZCC Education Board Results Portal — view and download learner report cards.">
+<meta name="theme-color" content="#121e8c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZCC Results">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  :root { --navy:#121e8c; --ink:#1d2033; --muted:#5b6074; --bg:#f6f4ee; --card:#ffffff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         background:var(--bg); color:var(--ink); min-height:100vh; display:flex; flex-direction:column; align-items:center; }
+  main { width:100%; max-width:440px; padding:32px 20px 24px; text-align:center; flex:1; }
+  .logo { width:132px; height:132px; border-radius:28px; box-shadow:0 6px 24px rgba(18,30,140,.15); background:#fff; }
+  h1 { font-size:26px; margin:20px 0 4px; letter-spacing:.2px; }
+  .sub { color:var(--muted); margin:0 0 28px; font-size:15px; line-height:1.45; }
+  .btn { display:block; width:100%; padding:16px; border-radius:14px; border:0; font-size:17px; font-weight:600;
+         text-decoration:none; cursor:pointer; }
+  .primary { background:var(--navy); color:#fff; }
+  .secondary { background:#fff; color:var(--navy); border:2px solid var(--navy); margin-top:12px; }
+  .card { background:var(--card); border-radius:16px; padding:18px 18px 8px; margin-top:24px; text-align:left;
+          box-shadow:0 2px 10px rgba(0,0,0,.05); }
+  .card h2 { font-size:16px; margin:0 0 8px; }
+  .card ol { margin:0 0 10px; padding-left:20px; color:var(--muted); font-size:14.5px; line-height:1.55; }
+  .hidden { display:none; }
+  footer { color:var(--muted); font-size:12.5px; padding:16px; text-align:center; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="icon-192.png" alt="ZCC Education Board logo">
+  <h1>ZCC Results</h1>
+  <p class="sub">ZCC Education Board<br>Mid-Year &amp; End-of-Year report cards for parents, learners and schools.</p>
+
+  <a id="open" class="btn primary" href="https://script.google.com/macros/s/AKfycbyiadr19wR5stSXWe4KZBbkRd_tmlna5JvYg6FU66U7wVlXuWgpAHpNcwPMVJxXxOS2/exec">Open the Results Portal</a>
+  <button id="install" class="btn secondary hidden" type="button">Install the ZCC Results app</button>
+
+  <div id="help-android" class="card hidden">
+    <h2>Put ZCC Results on your phone</h2>
+    <ol>
+      <li>Tap the <b>⋮</b> menu at the top right of Chrome.</li>
+      <li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
+      <li>Tap the ZCC icon on your home screen whenever you need results.</li>
+    </ol>
+  </div>
+  <div id="help-ios" class="card hidden">
+    <h2>Put ZCC Results on your iPhone</h2>
+    <ol>
+      <li>Open this page in <b>Safari</b>.</li>
+      <li>Tap the <b>Share</b> button (the square with an arrow).</li>
+      <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>You will need</h2>
+    <ol>
+      <li>Your child's <b>student number</b> (for example HEB-0143).</li>
+      <li>The <b>6-digit PIN</b> printed on the result slip.</li>
+    </ol>
+    <p class="sub" style="margin:0 0 10px;font-size:13.5px">Lost the PIN? Please ask your child's school.</p>
+  </div>
+</main>
+<footer>© ZCC Education Board · Zion Christian Church, Mbungo</footer>
+
+<script>
+  var PORTAL = document.getElementById('open').href;
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  // When opened from the installed app icon, go straight to the portal.
+  if (standalone) { window.location.replace(PORTAL); }
+
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/i.test(ua);
+  if (!standalone) {
+    document.getElementById(isIOS ? 'help-ios' : 'help-android').classList.remove('hidden');
+  }
+
+  var deferred = null, btn = document.getElementById('install');
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    btn.classList.remove('hidden');
+    document.getElementById('help-android').classList.add('hidden');
+  });
+  btn.addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.finally(function () { deferred = null; btn.classList.add('hidden'); });
+  });
+  window.addEventListener('appinstalled', function () { btn.classList.add('hidden'); });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+</script>
+</body>
+</html>
