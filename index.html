@@ -30,6 +30,11 @@
   .card h2 { font-size:16px; margin:0 0 8px; }
   .card ol { margin:0 0 10px; padding-left:20px; color:var(--muted); font-size:14.5px; line-height:1.55; }
   .hidden { display:none; }
+  .overlay { position:fixed; inset:0; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:28px; text-align:center; z-index:10; }
+  .spin { width:46px; height:46px; border:5px solid #d9dcf0; border-top-color:var(--navy); border-radius:50%; animation:spin .8s linear infinite; margin-bottom:18px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .overlay.hidden { display:none; }
+  .overlay b { font-size:18px; } .overlay p { color:var(--muted); font-size:14.5px; line-height:1.5; max-width:320px; margin:10px 0 0; }
   footer { color:var(--muted); font-size:12.5px; padding:16px; text-align:center; }
 </style>
 </head>
@@ -68,13 +73,28 @@
     <p class="sub" style="margin:0 0 10px;font-size:13.5px">Lost the PIN? Please ask your child's school.</p>
   </div>
 </main>
+<div id="loading" class="overlay hidden"><div class="spin"></div><b>Opening the Results Portal…</b><p id="loading-sub">Please wait.</p></div>
 <footer>© ZCC Education Board · Zion Christian Church, Mbungo</footer>
 
 <script>
   var PORTAL = document.getElementById('open').href;
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  // Loading screen while the portal opens (it can take a while on a slow network).
+  var timers = [];
+  function showLoading() {
+    var sub = document.getElementById('loading-sub');
+    if (navigator.onLine === false) { sub.textContent = 'You are offline. Please check your mobile data or Wi-Fi, then tap the button again.'; }
+    else { sub.textContent = 'Please wait.'; }
+    document.getElementById('loading').classList.remove('hidden');
+    timers.push(setTimeout(function () { sub.textContent = 'Your network seems slow. Please keep this screen open — the portal can take up to a minute to open.'; }, 7000));
+    timers.push(setTimeout(function () { sub.textContent = 'Still opening… If nothing happens soon, check your connection and tap the ZCC Results icon again.'; }, 40000));
+  }
+  function hideLoading() { timers.forEach(clearTimeout); timers = []; document.getElementById('loading').classList.add('hidden'); }
+  document.getElementById('open').addEventListener('click', function () { showLoading(); });
+  // If the person comes back to this page with the Back button, hide the loading screen.
+  window.addEventListener('pageshow', function (e) { if (e.persisted) hideLoading(); });
   // When opened from the installed app icon, go straight to the portal.
-  if (standalone) { window.location.replace(PORTAL); }
+  if (standalone) { showLoading(); window.location.replace(PORTAL); }
 
   var ua = navigator.userAgent || '';
   var isIOS = /iPhone|iPad|iPod/i.test(ua);
