@@ -1,5 +1,5 @@
 // ZCC Results — small offline cache for the launcher page (results themselves are always fetched live).
-var CACHE = 'zcc-results-v2';
+var CACHE = 'zcc-results-v3';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon.png', 'apple-touch-icon.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
